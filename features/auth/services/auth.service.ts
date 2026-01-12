@@ -9,7 +9,16 @@ export const authService = {
     if (typeof response.data === "string") {
       return { token: response.data }
     }
-    return response.data
+
+    const payload = response.data as Partial<AuthResponse> & { access_token?: string }
+    if (typeof payload.token === "string") {
+      return { token: payload.token, user: payload.user }
+    }
+    if (typeof payload.access_token === "string") {
+      return { token: payload.access_token, user: payload.user }
+    }
+
+    throw new Error("Respuesta de login inválida: no se recibió token")
   },
 
   async register(data: CreateUserDto): Promise<User> {
